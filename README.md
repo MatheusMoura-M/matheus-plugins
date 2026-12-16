@@ -266,7 +266,7 @@ Detalhes e fontes: [`plugins/stack/README.md`](plugins/stack/README.md).
 
 Como funciona: gitleaks e TruffleHog procuram segredo; uma triagem sem modelo vê se o diff toca rota, login, sessão, CPF ou API (se não toca, para sem gastar nada); um revisor Sonnet aplica as regras da casa (CASA-1 a CASA-6, com foco em VTEX IO e Wake) e uma segunda leitura Opus confirma ou derruba cada achado. O laudo sai no chat e em `.seguranca/` (fora do git pelo `.git/info/exclude`), com os achados por criticidade 🔴🟠🟡⚪ e nunca o valor de um segredo.
 
-**Já vem ligado:** antes de `git push` e `gh pr create` (pelo Bash ou pelo PowerShell), o gancho roda o `/seguranca:revisar leve` uma vez por commit e só avisa, nunca bloqueia. O primeiro push de um commit novo espera de 20 s a 2 min e gasta a sua cota.
+**Gancho no push: vem desligado.** Ligado, ele roda o `/seguranca:revisar leve` antes de `git push` e `gh pr create` (pelo Bash ou pelo PowerShell), uma vez por commit, e só avisa, nunca bloqueia; o primeiro push de um commit novo espera de 20 s a 2 min e gasta a sua cota. Para ligar, ponha `"SEGURANCA_GANCHO_CLAUDE": "1"` no `env` do `~/.claude/settings.json` (todos os projetos) ou do `.claude/settings.json` de um projeto, e reabra a sessão. No plugin do Ichikawa ele vem ligado.
 
 **No Windows:**
 

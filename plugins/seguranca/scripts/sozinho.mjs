@@ -134,7 +134,10 @@ function frase(r) {
     : `seguranca: sem achado alto.${onde}`
 }
 
+// Desligado por padrão (decisão do operador, 16/12/2026): cada push de commit novo esperaria a revisão e gastaria cota.
+// Liga com SEGURANCA_GANCHO_CLAUDE=1 no `env` do ~/.claude/settings.json (ou do .claude/settings.json de um projeto).
 function ganchoClaude() {
+  if (process.env.SEGURANCA_GANCHO_CLAUDE !== '1') return
   const entrada = JSON.parse(readFileSync(0, 'utf8') || '{}')
   const comando = entrada.tool_input?.command || ''
   if (!DISPARA.test(comando)) return

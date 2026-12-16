@@ -35,7 +35,7 @@ function ambiente(veredito = 'corrigir antes do merge') {
   const raiz = montarFixture(join(dir, 'repo'))
   const contador = join(dir, 'contador')
   writeFileSync(contador, '')
-  const env = { ...process.env, SEGURANCA_CLAUDE: claudeFalso(dir), FAKE_CONTADOR: contador, FAKE_VEREDITO: veredito, FAKE_ARGS: join(dir, 'args.json') }
+  const env = { ...process.env, SEGURANCA_GANCHO_CLAUDE: '1', SEGURANCA_CLAUDE: claudeFalso(dir), FAKE_CONTADOR: contador, FAKE_VEREDITO: veredito, FAKE_ARGS: join(dir, 'args.json') }
   return { dir, raiz, env, chamadas: () => readFileSync(contador, 'utf8').length, args: () => JSON.parse(readFileSync(env.FAKE_ARGS, 'utf8')) }
 }
 
@@ -68,6 +68,16 @@ test('gancho do Claude: git push revisa, avisa o achado alto sem bloquear e não
   assert.equal(gancho(raiz, env, 'gh pr create -B main -t x'), null)
   assert.equal(chamadas(), 1)
   assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: raiz, encoding: 'utf8' }), '')
+})
+
+test('gancho do Claude vem desligado: sem SEGURANCA_GANCHO_CLAUDE=1, o git push não chama o claude', () => {
+  const { raiz, env, chamadas } = ambiente()
+  for (const valor of [undefined, '', '0']) {
+    if (valor === undefined) delete env.SEGURANCA_GANCHO_CLAUDE
+    else env.SEGURANCA_GANCHO_CLAUDE = valor
+    assert.equal(gancho(raiz, env, 'git push -u origin minha-branch'), null)
+  }
+  assert.equal(chamadas(), 0)
 })
 
 test('gancho do Claude: sem achado alto só informa', () => {
