@@ -1,5 +1,5 @@
 {
-  "description": "Antes de gh pr create e git push, roda o /seguranca:revisar sozinho, uma vez por sha. Só avisa; nunca bloqueia o comando.",
+  "description": "Antes de gh pr create e git push, roda o /seguranca:revisar sozinho, uma vez por sha, só com SEGURANCA_GANCHO_CLAUDE=1 (vem desligado). Só avisa; nunca bloqueia o comando.",
   "hooks": {
     "PreToolUse": [
       {

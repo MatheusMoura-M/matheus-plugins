@@ -4,7 +4,7 @@ Trazido do [`ichikawa-plugins`](https://github.com/ichikawacraice/ichikawa-plugi
 
 **Em um minuto**
 
-- `/seguranca:revisar`: lê o diff da sua branch antes do PR. Também roda sozinho antes de `git push` e `gh pr create`.
+- `/seguranca:revisar`: lê o diff da sua branch antes do PR. Também pode rodar sozinho antes de `git push` e `gh pr create`, se você ligar o gancho (vem desligado).
 - `/seguranca:varrer`: lê o repositório inteiro, ou só o que mudou desde a última varredura, uma data ou N commits.
 - `/seguranca:varrer-loja <url>`: olha a loja publicada, o JS que vai para o navegador, e confere só lendo se as APIs citadas respondem sem login.
 - Três níveis: `leve` (barato), `medio` (o padrão) e `forte` (no detalhe, com Opus).
@@ -56,7 +56,7 @@ O TruffleHog não está no winget: baixe o `trufflehog_<versão>_windows_amd64.t
 
 | Comando | O que olha | Quando |
 |---|---|---|
-| `/seguranca:revisar [nível] [base]` | o diff da sua branch | antes de abrir o PR (e sozinho, nos ganchos) |
+| `/seguranca:revisar [nível] [base]` | o diff da sua branch | antes de abrir o PR (e sozinho, se ligar os ganchos) |
 | `/seguranca:varrer [nível] [escopo]` | o repositório inteiro, ou o que mudou num intervalo | ao entrar num projeto, antes de um deploy importante, de tempos em tempos |
 | `/seguranca:varrer-loja <url>` | a loja publicada: o HTML e o JS que vão para o navegador | depois de um deploy, ao assumir uma loja |
 
@@ -147,9 +147,17 @@ O médio também pede confirmação quando passa de 10 lotes (cerca de 250 arqui
 
 ## Rodar sozinho (ganchos)
 
-Você não precisa lembrar de rodar.
+Os dois ganchos vêm **desligados**: nada roda sem você pedir.
 
-**No Claude Code, já vem ligado.** Quando o Claude vai rodar `gh pr create` ou `git push` (pela ferramenta Bash ou pela PowerShell), o plugin roda o `/seguranca:revisar leve` antes, com a base padrão. O comando **segue de qualquer jeito**: o gancho só mostra o resultado e, se houver achado alto ou segredo, avisa você e o Claude. Roda uma vez por commit: o segundo push do mesmo commit não repete. O primeiro push de um commit novo espera a revisão, de 20 segundos a 2 minutos.
+**No Claude Code, desligado por padrão.** No plugin original do Ichikawa ele vem ligado; aqui ele só roda com a variável `SEGURANCA_GANCHO_CLAUDE=1`, porque cada push de commit novo esperaria a revisão e gastaria cota. Para ligar em todos os projetos, ponha no `~/.claude/settings.json` (num projeto só, no `.claude/settings.json` dele) e reabra a sessão:
+
+```json
+{
+  "env": { "SEGURANCA_GANCHO_CLAUDE": "1" }
+}
+```
+
+Ligado: quando o Claude vai rodar `gh pr create` ou `git push` (pela ferramenta Bash ou pela PowerShell), o plugin roda o `/seguranca:revisar leve` antes, com a base padrão. O comando **segue de qualquer jeito**: o gancho só mostra o resultado e, se houver achado alto ou segredo, avisa você e o Claude. Roda uma vez por commit: o segundo push do mesmo commit não repete. O primeiro push de um commit novo espera a revisão, de 20 segundos a 2 minutos.
 
 **No `git push` do terminal, opcional por repositório:**
 
