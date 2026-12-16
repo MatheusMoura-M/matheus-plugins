@@ -1,0 +1,64 @@
+# Regras da casa que dão para conferir sem modelo (Semgrep ou Opengrep, mesmo formato).
+# A rota pública sem sessão (CASA-1) sai do mapa da superfície (scripts/superficie.mjs).
+rules:
+  - id: casa-corpo-sensivel
+    message: "CASA-2: dado pessoal, plano ou preço lido do corpo da requisição; deve vir da sessão ou do perfil no servidor"
+    severity: ERROR
+    languages: [typescript, javascript]
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  $B = await json(...)
+                  ...
+              - pattern: $B.$P
+          - pattern: $REQ.body.$P
+          - pattern: $CTX.request.body.$P
+      - metavariable-regex:
+          metavariable: $P
+          regex: (?i)^(cpf|document|documento|email|phone|mobile|telefone|celular|plan|planId|plano|price|preco|valor|discount|desconto|userId|customerId|clientId|accountId)$
+
+  - id: casa-erro-cru
+    message: "CASA-5: erro de outro sistema devolvido cru ao navegador"
+    severity: WARNING
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: $CTX.body = <... $E.response.data ...>
+      - pattern: $CTX.body = <... $E.response?.data ...>
+      - pattern: $RES.json(<... $E.response.data ...>)
+      - pattern: $RES.send(<... $E.response.data ...>)
+
+  - id: casa-credencial-literal
+    message: "CASA-4: credencial escrita no código; deve vir de settings ou segredo, e a falta dela dá 500"
+    severity: ERROR
+    languages: [typescript, javascript]
+    patterns:
+      - pattern-either:
+          - pattern: |
+              { ..., $K: "$V", ... }
+          - pattern: const $K = "$V"
+          - pattern: let $K = "$V"
+      - focus-metavariable: $K
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i)^((.*_)?(client_?secret|password|senha|secret|api_?key|app_?token|app_?key|access_?token)|token)$
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^.{6,}$
+
+  - id: casa-appkey-front
+    message: "CASA-6: appKey/appToken ou cabeçalho de credencial VTEX no front"
+    severity: ERROR
+    languages: [regex]
+    paths:
+      include: ["*.tsx", "*.jsx", "react/", "src/", "*.html", "*.liquid", "*.sbn", "*.scriban"]
+      exclude: ["node/", "api/", "server/", "*.test.*"]
+    pattern-regex: (?i)x-vtex-api-app(key|token)|\bapp_?(key|token)\b
+
+  - id: casa-html-nao-literal
+    message: "HTML montado com valor que não é literal (risco de XSS); sanitize ou renderize como texto"
+    severity: WARNING
+    languages: [typescript, javascript]
+    patterns:
+      - pattern: "{__html: $X}"
+      - pattern-not: '{__html: "..."}'

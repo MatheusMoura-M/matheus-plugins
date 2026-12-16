@@ -1,0 +1,12 @@
+# Configuração do gitleaks do plugin: as regras padrão mais credencial em constante.
+# Passada com --config, então o .gitleaks.toml do repositório analisado não cala a busca.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "credencial-em-constante"
+description = "Credencial escrita numa constante ou propriedade (app_key, app_token, client_secret, password…)"
+regex = '''(?i)\b\w*(?:app_?key|app_?token|client_?secret|api_?key|access_?token|password|senha)\s*[:=]\s*['"`]([^'"`\s]{8,})['"`]'''
+secretGroup = 1
+entropy = 3.0
+keywords = ["key", "token", "secret", "password", "senha"]

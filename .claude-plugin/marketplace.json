@@ -15,6 +15,11 @@
       "description": "Padrões e revisores da stack da empresa (React/TS, Next, Node, Supabase/Postgres, GCP): skills de consulta, agentes revisores e Context7 para docs atuais."
     },
     {
+      "name": "seguranca",
+      "source": "./plugins/seguranca",
+      "description": "Revisão de segurança na sua máquina, sem CI: /seguranca:revisar no diff do PR, /seguranca:varrer no repositório e /seguranca:varrer-loja no JS da loja publicada. Segredos (gitleaks, TruffleHog), regras da casa, revisor Sonnet e segunda leitura Opus."
+    },
+    {
       "name": "barra",
       "source": "./plugins/barra",
       "description": "A barra acima do prompt: o tempo do cache, o modo ausente e os botões dos outros plugins ligados (barra.json)."
