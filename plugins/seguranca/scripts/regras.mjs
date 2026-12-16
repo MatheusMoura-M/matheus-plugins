@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url'
 const REGRAS = fileURLToPath(new URL('../regras/casa.yaml', import.meta.url))
 
 // Só id, arquivo, linha e mensagem: o JSON do motor traz a linha de código, que pode ter segredo.
+// O caminho sai sempre com /: no Windows o motor devolve com \, e o varrer o compara com a lista de arquivos do git.
 export function resumirRegras(json) {
-  return (json.results ?? []).map((a) => ({ regra: a.check_id.split('.').pop(), arquivo: a.path, linha: a.start.line, mensagem: a.extra?.message ?? '' }))
+  return (json.results ?? []).map((a) => ({ regra: a.check_id.split('.').pop(), arquivo: a.path.replaceAll('\\', '/'), linha: a.start.line, mensagem: a.extra?.message ?? '' }))
 }
 
 export function rodarRegras(motor, alvos) {
