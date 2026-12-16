@@ -1,0 +1,13 @@
+{
+  "description": "Antes de gh pr create e git push, roda o /seguranca:revisar sozinho, uma vez por sha. Só avisa; nunca bloqueia o comando.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/sozinho.mjs\" --gancho-claude", "timeout": 600 }
+        ]
+      }
+    ]
+  }
+}
