@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { montarFixture, SEGREDO_FALSO } from './fixture.mjs'
+import { SEM_GITLEAKS, TEM_GITLEAKS } from './ambiente.mjs'
 import { lerDiff, triagem } from '../preparar.mjs'
 
 const SCRIPT = fileURLToPath(new URL('../preparar.mjs', import.meta.url))
@@ -25,7 +26,7 @@ test('a rota pública nova passa da triagem, e o segredo sai só com tipo e luga
   const categorias = json.triagem.map((t) => t.categoria)
   for (const c of ['rota', 'dado pessoal', 'configuração']) assert.ok(categorias.includes(c), c)
 
-  assert.deepEqual(
+  if (TEM_GITLEAKS) assert.deepEqual(
     json.segredos.map(({ ferramenta, arquivo, linha }) => ({ ferramenta, arquivo, linha })),
     [
       { ferramenta: 'gitleaks', arquivo: 'node/clients/clube.ts', linha: 8 },
@@ -37,7 +38,8 @@ test('a rota pública nova passa da triagem, e o segredo sai só com tipo e luga
   const diff = readFileSync(join(raiz, json.diff), 'utf8')
   assert.ok(diff.includes('clubeAutorizar'))
   assert.ok(!saida.includes(SEGREDO_FALSO))
-  assert.ok(!diff.includes(SEGREDO_FALSO))
+  // Sem gitleaks não há o que tirar: o valor fica no .diff local (fora do git), e o revisor é proibido de copiá-lo.
+  if (TEM_GITLEAKS) assert.ok(!diff.includes(SEGREDO_FALSO))
   assert.match(json.relatorio, /^\.seguranca\/\d{4}-\d{2}-\d{2}-[0-9a-f]{7,}-revisao-medio\.md$/)
 
   const exclude = execFileSync('git', ['rev-parse', '--git-path', 'info/exclude'], { cwd: raiz, encoding: 'utf8' }).trim()
@@ -53,7 +55,7 @@ test('diff sem nada sensível para antes de gastar modelo', () => {
   assert.equal(json.motivo, 'nada de segurança neste diff')
 })
 
-test('--conferir tira do relatório o segredo que o revisor copiou', () => {
+test('--conferir tira do relatório o segredo que o revisor copiou', { skip: SEM_GITLEAKS }, () => {
   const raiz = montarFixture(mkdtempSync(join(tmpdir(), 'seguranca-')))
   const relatorio = join(raiz, 'relatorio.md')
   writeFileSync(relatorio, `# Achados\n\n- clientSecret: "${SEGREDO_FALSO}" em node/clients/clube.ts:8\n`)
@@ -110,8 +112,8 @@ test('allowlist do repositório e gitleaks:allow não escondem segredo, e nome c
   const diff = readFileSync(join(raiz, json.diff), 'utf8')
   assert.ok(diff.includes('chave ção.ts'), 'o arquivo novo entra no diff')
   for (const s of [segredo, SEGREDO_FALSO]) {
-    assert.ok(!diff.includes(s), 'segredo no diff')
+    if (TEM_GITLEAKS) assert.ok(!diff.includes(s), 'segredo no diff')
     assert.ok(!saida.includes(s), 'segredo na saída')
   }
-  assert.ok(json.segredos.some((s) => s.arquivo === 'node/constants/chave ção.ts'), JSON.stringify(json.segredos))
+  if (TEM_GITLEAKS) assert.ok(json.segredos.some((s) => s.arquivo === 'node/constants/chave ção.ts'), JSON.stringify(json.segredos))
 })

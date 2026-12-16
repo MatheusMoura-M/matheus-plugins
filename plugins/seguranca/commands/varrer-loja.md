@@ -12,7 +12,7 @@ Faça a varredura de segurança da loja publicada em `$ARGUMENTS`. Siga os passo
 
 0. **URL.** Sem URL em `$ARGUMENTS`, pergunte qual loja e pare. Confirme com o dev, numa frase, que a loja é dele ou da Wicomm, ou que o cliente autorizou a varredura; sem isso, pare.
 
-1. **Ferramentas.** Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/ferramentas.mjs"`. Se faltar gitleaks ou TruffleHog, pergunte **uma vez** se pode instalar (recomende os dois) e rode o `instalar` dos aceitos. Sem eles a varredura segue só com as regras da casa do front: anote no laudo.
+1. **Ferramentas.** Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/ferramentas.mjs"`. Se faltar gitleaks ou TruffleHog, pergunte **uma vez** se pode instalar (recomende os dois) e rode o `instalar` dos aceitos (quando ele é uma instrução e não um comando, mostre-a ao dev). Sem eles a varredura segue só com as regras da casa do front: anote no laudo.
 
 2. **Varredura, sem modelo.** Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/varrer-loja.mjs" <url>`. Leva de segundos a poucos minutos: uma requisição por vez, com pausa, teto de 80 arquivos, 40 MB e 25 APIs.
    - Saída 2: mostre o erro e pare.

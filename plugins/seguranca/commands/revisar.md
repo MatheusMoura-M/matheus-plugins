@@ -7,7 +7,7 @@ Revise a segurança do diff desta branch. Siga os passos na ordem. **Não rode n
 
 Argumentos: `$ARGUMENTS`. O primeiro, se for `leve`, `medio` ou `forte`, é o nível (sem ele, `medio`); o resto é a base. `--sem-instalar` (o gancho passa) pula o passo 0.
 
-0. **Ferramentas.** Sem `--sem-instalar`: rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/ferramentas.mjs"`. Se faltar alguma, pergunte ao dev **uma vez**, numa pergunta só com as que faltam (para que serve cada uma), se pode instalar — recomende instalar todas. Rode o comando `instalar` de cada uma aceita. Falha de instalação não para a revisão: anote na Cobertura.
+0. **Ferramentas.** Sem `--sem-instalar`: rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/ferramentas.mjs"`. Se faltar alguma, pergunte ao dev **uma vez**, numa pergunta só com as que faltam (para que serve cada uma), se pode instalar — recomende instalar todas. Rode o comando `instalar` de cada uma aceita; quando ele é uma instrução e não um comando (o TruffleHog no Windows), mostre-a ao dev em vez de rodar. Falha de instalação não para a revisão: anote na Cobertura.
 
 1. **Preparo, sem modelo.** Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/preparar.mjs" <nível> <base>` (sem base, omita).
    - Saída 2: mostre o erro (base que não existe, fora de repositório git) e pare.

@@ -38,7 +38,7 @@ export function tem(cmd) {
   return spawnSync(cmd, ['--version'], { stdio: 'ignore' }).error?.code !== 'ENOENT'
 }
 
-export const SEM_GITLEAKS = 'pulou: gitleaks não instalado (brew install gitleaks; no Windows, winget install gitleaks); a revisão segue só com o revisor'
+export const SEM_GITLEAKS = 'pulou: gitleaks não instalado (brew install gitleaks; no Windows, winget install --id Gitleaks.Gitleaks -e); a revisão segue só com o revisor'
 
 // Cada linha do diff com arquivo, tipo (' ', '+', '-') e a linha no arquivo (nova para ' ' e '+', velha para '-').
 export function lerDiff(texto) {

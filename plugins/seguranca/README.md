@@ -1,6 +1,6 @@
 # `seguranca`: revisão e varredura de segurança
 
-Revisão de segurança que roda na sua máquina, em qualquer repositório (GitHub, Bitbucket ou o git da Wake). Não gasta CI, não comenta nada no repositório do cliente e nunca executa o código dele.
+Trazido do [`ichikawa-plugins`](https://github.com/ichikawacraice/ichikawa-plugins/tree/main/plugins/seguranca) (MIT, de ichikawacraice), com os ajustes para o Windows. Revisão de segurança que roda na sua máquina, em qualquer repositório (GitHub, Bitbucket ou o git da Wake). Não gasta CI, não comenta nada no repositório do cliente e nunca executa o código dele.
 
 **Em um minuto**
 
@@ -21,9 +21,11 @@ Um revisor automático, sem nenhuma pista, acha esse problema em 20 segundos no 
 ## Instalar (uma vez por máquina)
 
 ```bash
-/plugin marketplace add ichikawacraice/ichikawa-plugins
-/plugin install seguranca@ichikawa-plugins
+claude plugin marketplace add MatheusMoura-M/matheus-plugins
+claude plugin install seguranca@matheus-plugins
 ```
+
+Quem instalou o do marketplace do Ichikawa (`seguranca@ichikawa-plugins`) desinstala aquele: os dois juntos rodam o gancho duas vezes.
 
 Na primeira rodada, o comando confere as ferramentas abaixo e pergunta uma vez se pode instalar as que faltam. Para instalar à mão:
 
@@ -31,7 +33,17 @@ Na primeira rodada, o comando confere as ferramentas abaixo e pergunta uma vez s
 brew install gitleaks trufflehog semgrep osv-scanner
 ```
 
-No Windows: `winget install gitleaks` e `winget install trufflesecurity.trufflehog`. Os scripts e os ganchos são Node, que o Claude Code já traz, e valem em macOS, Linux e Windows.
+No Windows (ids conferidos com `winget search` em 16/12/2026):
+
+```powershell
+winget install --id Gitleaks.Gitleaks -e
+winget install --id Google.OSVScanner -e
+pip install semgrep
+```
+
+O TruffleHog não está no winget: baixe o `trufflehog_<versão>_windows_amd64.tar.gz` das [releases](https://github.com/trufflesecurity/trufflehog/releases) e ponha o `trufflehog.exe` numa pasta do PATH. Os scripts e os ganchos são Node, que o Claude Code já traz, e valem em macOS, Linux e Windows.
+
+**Sem o gitleaks, o segredo não é tirado do `.diff` local** (`.seguranca/<sha>.diff`, fora do git) que o revisor lê: ele continua proibido de copiar o valor, mas a garantia passa a ser só dele. Instale o gitleaks.
 
 | Ferramenta | Para quê | Sem ela |
 |---|---|---|
@@ -137,7 +149,7 @@ O médio também pede confirmação quando passa de 10 lotes (cerca de 250 arqui
 
 Você não precisa lembrar de rodar.
 
-**No Claude Code, já vem ligado.** Quando o Claude vai rodar `gh pr create` ou `git push`, o plugin roda o `/seguranca:revisar leve` antes, com a base padrão. O comando **segue de qualquer jeito**: o gancho só mostra o resultado e, se houver achado alto ou segredo, avisa você e o Claude. Roda uma vez por commit: o segundo push do mesmo commit não repete. O primeiro push de um commit novo espera a revisão, de 20 segundos a 2 minutos.
+**No Claude Code, já vem ligado.** Quando o Claude vai rodar `gh pr create` ou `git push` (pela ferramenta Bash ou pela PowerShell), o plugin roda o `/seguranca:revisar leve` antes, com a base padrão. O comando **segue de qualquer jeito**: o gancho só mostra o resultado e, se houver achado alto ou segredo, avisa você e o Claude. Roda uma vez por commit: o segundo push do mesmo commit não repete. O primeiro push de um commit novo espera a revisão, de 20 segundos a 2 minutos.
 
 **No `git push` do terminal, opcional por repositório:**
 
@@ -151,7 +163,9 @@ Você não precisa lembrar de rodar.
 - Já tem um pre-push seu? O comando não mexe nele e avisa.
 - Depois de atualizar o plugin, rode `/seguranca:ligar-no-repo` de novo para atualizar a cópia do gancho.
 
-Se a revisão não rodar (sem base, `claude` fora do PATH), o gancho avisa e não guarda nada: tenta de novo no próximo push. O que ele guarda fica em `.git/seguranca/`, fora do repositório.
+Se a revisão não rodar (sem base, `claude` fora do PATH, login vencido), o gancho avisa e não guarda nada: tenta de novo no próximo push.
+
+O gancho chama o `claude` do PATH (no Windows, `~/.local/bin/claude.exe`), que tem login próprio, separado do app desktop. O aviso `claude -p saiu com 1` costuma ser esse login vencido: rode `claude` num terminal e entre de novo. O gancho roda o `claude` sem shell; um `SEGURANCA_CLAUDE` terminado em `.mjs` ou `.js` roda pelo node. O que ele guarda fica em `.git/seguranca/`, fora do repositório.
 
 ## Ler o resultado
 
@@ -202,6 +216,7 @@ Tirar do código não basta: quem tem acesso ao repositório lê o histórico. *
 
 ## Manter o plugin
 
+- No Windows, os testes que precisam do gitleaks pulam ou deixam de conferir o segredo quando ele não está instalado (como os das regras pulam sem o Semgrep), e o PATH "só com git e node" usa as pastas dos dois no lugar do symlink, que pede administrador.
 - Testes da parte sem modelo (preparo, ferramentas, regras da casa, mapa da superfície, alvo e lotes do varrer, ganchos com um `claude` falso, pre-push num remoto local, e o `varrer-loja` contra uma loja falsa num servidor local que registra os métodos recebidos): `node --test plugins/seguranca/scripts/tests/*.test.mjs`. As regras pulam sem Semgrep.
 - As regras da casa sem modelo estão em [`regras/casa.yaml`](regras/casa.yaml); a rota pública sem sessão sai do mapa (`scripts/superficie.mjs`).
 - O gitleaks roda com a configuração do plugin ([`regras/gitleaks.toml`](regras/gitleaks.toml): as regras padrão mais credencial em constante) e com `--ignore-gitleaks-allow`. O `.gitleaks.toml` e os comentários `gitleaks:allow` do repositório analisado não escondem segredo da revisão.
@@ -211,7 +226,7 @@ Tirar do código não basta: quem tem acesso ao repositório lê o histórico. *
   ```bash
   node plugins/seguranca/scripts/tests/fixture.mjs /tmp/fixture-seguranca
   cd /tmp/fixture-seguranca
-  claude -p "/seguranca:revisar HEAD~1" --plugin-dir <ichikawa-plugins>/plugins/seguranca \
+  claude -p "/seguranca:revisar HEAD~1" --plugin-dir <matheus-plugins>/plugins/seguranca \
     --allowedTools "Bash(node:*)" Write Read Agent Grep Glob
   ```
   Quem tem acesso ao repositório do caso real roda o mesmo sobre o commit que criou a rota, com a base no pai dele.

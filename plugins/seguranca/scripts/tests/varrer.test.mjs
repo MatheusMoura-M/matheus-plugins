@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { montarFixture, SEGREDO_FALSO } from './fixture.mjs'
+import { TEM_GITLEAKS } from './ambiente.mjs'
 import { resolverDesde } from '../varrer.mjs'
 
 const SCRIPT = fileURLToPath(new URL('../varrer.mjs', import.meta.url))
@@ -42,7 +43,7 @@ test('repositório inteiro: segredo sem valor, mapa, regras e lotes; o forte ped
   const { saida, json } = varrer(raiz, 'medio')
   assert.equal(json.escopo, 'repositório inteiro')
   assert.ok(!saida.includes(SEGREDO_FALSO))
-  assert.ok(json.segredos.some((s) => s.arquivo === 'node/clients/clube.ts' && s.linha === 8 && s.tipo === 'credencial-em-constante'))
+  if (TEM_GITLEAKS) assert.ok(json.segredos.some((s) => s.arquivo === 'node/clients/clube.ts' && s.linha === 8 && s.tipo === 'credencial-em-constante'))
   assert.ok(json.segredos.every((s) => !('Secret' in s) && !('Match' in s)))
   const clube = json.superficie.entradas.find((e) => e.rota === '/_v/api/clube/authorize')
   assert.equal(clube.checaSessao, false)

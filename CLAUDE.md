@@ -11,6 +11,7 @@ Siga a skill `orquestracao:release`. O gate completo (não há CI neste reposit�
 ```bash
 node --test plugins/orquestracao/tests/*.test.mjs
 node --test plugins/design-wicomm/hooks/tests/*.test.mjs plugins/design-wicomm/scripts/tests/*.test.mjs
+node --test plugins/seguranca/scripts/tests/*.test.mjs
 (cd plugins/contas && npm test)
 claude plugin test plugins/barra
 ```

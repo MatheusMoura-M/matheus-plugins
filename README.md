@@ -20,6 +20,7 @@ Junto vêm os padrões da stack (React, TypeScript, Next, Postgres, Google Cloud
 - [Os plugins](#os-plugins)
 - [`orquestracao`: a orquestradora, as donas e o Painel](#orquestracao)
 - [`stack`: os padrões e os revisores da stack](#stack)
+- [`seguranca`: revisão e varredura de segurança](#seguranca)
 - [`barra`: a barra acima do prompt](#barra)
 - [`design-wicomm`: o design system interno da Wicomm](#design-wicomm)
 - [`contas`: várias contas do app sem Sign out](#contas)
@@ -65,6 +66,7 @@ Os plugins não importam código uns dos outros. Eles se encontram só por arqui
 |---|---|---|
 | [`orquestracao`](#orquestracao) | Orquestradora, donas, Painel de perguntas e entregas, e o processo: planejar, TDD, depurar, revisar, release | conta (todo projeto) |
 | [`stack`](#stack) | Skills de consulta e agentes revisores de React/TS, Next, Vite, Tailwind, API, Postgres, deploy, Google Cloud, segurança, desempenho e SEO, com o Context7 | conta |
+| [`seguranca`](#seguranca) | Revisão de segurança na sua máquina, sem CI: o diff do PR, o repositório inteiro e o JS da loja publicada | conta |
 | [`barra`](#barra) | A barra acima do prompt: cache de 1 h, tema, modo ausente e os botões dos outros plugins | conta |
 | [`design-wicomm`](#design-wicomm) | Design system dos apps React **internos da Wicomm**: base, tema, designer, crítico e auditoria | só no projeto interno |
 | [`contas`](#contas) | Painel local com a cota de cada conta do app do Claude e a troca de conta sem Sign out (macOS e Windows) | conta |
@@ -250,6 +252,31 @@ Detalhes e fontes: [`plugins/stack/README.md`](plugins/stack/README.md).
 
 ---
 
+<a id="seguranca"></a>
+## `seguranca`: revisão e varredura de segurança
+
+**O que faz.** O "EPI" do Ichikawa, trazido do [`ichikawa-plugins`](https://github.com/ichikawacraice/ichikawa-plugins/tree/main/plugins/seguranca) com os ajustes para o Windows. Revisão de segurança que roda na sua máquina, em qualquer repositório (GitHub, Bitbucket, o git da Wake): não gasta CI, não comenta no repositório do cliente e nunca executa o código dele, só lê.
+
+| Comando | O que olha | Quando |
+|---|---|---|
+| `/seguranca:revisar [leve\|medio\|forte] [base]` | o diff da sua branch (base: `origin/develop`) | antes de abrir o PR |
+| `/seguranca:varrer [nível] [--desde ultima\|AAAA-MM-DD\|sha] [--commits N]` | o repositório inteiro, ou o que mudou | ao entrar num projeto, antes de um deploy importante |
+| `/seguranca:varrer-loja <url>` | o HTML e o JS publicados, e se as APIs citadas respondem sem login (só GET e OPTIONS) | depois de um deploy, ao assumir uma loja |
+| `/seguranca:ligar-no-repo` / `desligar-do-repo` | o `pre-push` do git deste repositório | quer a revisão também no `git push` do terminal |
+
+Como funciona: gitleaks e TruffleHog procuram segredo; uma triagem sem modelo vê se o diff toca rota, login, sessão, CPF ou API (se não toca, para sem gastar nada); um revisor Sonnet aplica as regras da casa (CASA-1 a CASA-6, com foco em VTEX IO e Wake) e uma segunda leitura Opus confirma ou derruba cada achado. O laudo sai no chat e em `.seguranca/` (fora do git pelo `.git/info/exclude`), com os achados por criticidade 🔴🟠🟡⚪ e nunca o valor de um segredo.
+
+**Já vem ligado:** antes de `git push` e `gh pr create` (pelo Bash ou pelo PowerShell), o gancho roda o `/seguranca:revisar leve` uma vez por commit e só avisa, nunca bloqueia. O primeiro push de um commit novo espera de 20 s a 2 min e gasta a sua cota.
+
+**No Windows:**
+
+- `winget install --id Gitleaks.Gitleaks -e` e `winget install --id Google.OSVScanner -e`. O TruffleHog não está no winget: o `trufflehog.exe` vem das [releases](https://github.com/trufflesecurity/trufflehog/releases). O Semgrep é `pip install semgrep`. Sem o gitleaks, o segredo não é tirado do `.diff` local que o revisor lê.
+- O gancho chama o `claude` do PATH (`~/.local/bin`), que tem login próprio, separado do app. Se o aviso disser `claude -p saiu com 1`, rode `claude` num terminal e entre de novo.
+
+**Quando não usar:** como garantia. Ele reduz o risco, não substitui quem conhece a regra de negócio, e não vê backend fora do repositório nem configuração da plataforma. Detalhes, níveis e o formato do laudo: [`plugins/seguranca/README.md`](plugins/seguranca/README.md).
+
+---
+
 <a id="barra"></a>
 ## `barra`: a barra acima do prompt
 
@@ -359,6 +386,7 @@ Tudo roda em `127.0.0.1`, sem dependência npm (Node ≥ 20, macOS e Windows).
 claude plugin marketplace add MatheusMoura-M/matheus-plugins
 claude plugin install orquestracao@matheus-plugins
 claude plugin install stack@matheus-plugins
+claude plugin install seguranca@matheus-plugins
 claude plugin install barra@matheus-plugins
 claude plugin install contas@matheus-plugins
 ```
@@ -407,6 +435,7 @@ done
 ```bash
 node --test plugins/orquestracao/tests/*.test.mjs
 node --test plugins/design-wicomm/hooks/tests/*.test.mjs plugins/design-wicomm/scripts/tests/*.test.mjs
+node --test plugins/seguranca/scripts/tests/*.test.mjs
 (cd plugins/contas && npm test)
 claude plugin test plugins/barra
 ```

@@ -1,12 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { montarFixture } from './fixture.mjs'
+import { pathSoComGitENode } from './ambiente.mjs'
 
 const SCRIPT = fileURLToPath(new URL('../sozinho.mjs', import.meta.url))
 const PREPARAR = fileURLToPath(new URL('../preparar.mjs', import.meta.url))
@@ -133,10 +134,8 @@ test('ligar não mexe em pre-push de outra origem', () => {
 test('preparar sem gitleaks segue com a triagem e diz que pulou', () => {
   const dir = mkdtempSync(join(tmpdir(), 'seguranca-path-'))
   const raiz = montarFixture(join(dir, 'repo'))
-  const bin = join(dir, 'bin')
-  mkdirSync(bin)
-  for (const cmd of ['git', 'node']) symlinkSync(execFileSync('which', [cmd], { encoding: 'utf8' }).trim(), join(bin, cmd))
-  const r = spawnSync(join(bin, 'node'), [PREPARAR, 'HEAD~1'], { cwd: raiz, encoding: 'utf8', env: { ...process.env, PATH: bin } })
+  const { path, node } = pathSoComGitENode()
+  const r = spawnSync(node, [PREPARAR, 'HEAD~1'], { cwd: raiz, encoding: 'utf8', env: { ...process.env, PATH: path } })
   assert.equal(r.status, 0, r.stderr)
   const json = JSON.parse(r.stdout)
   assert.equal(json.parar, false)
@@ -161,7 +160,7 @@ test('pre-push ligado numa worktree vale no clone principal, com o script do plu
 
   // sem a cópia (apagada à mão), o gancho sai 0 e o push segue
   execFileSync('git', ['worktree', 'remove', '--force', wt], { cwd: raiz })
-  spawnSync('rm', ['-f', join(raiz, '.git/seguranca/pre-push.mjs')])
+  rmSync(join(raiz, '.git/seguranca/pre-push.mjs'), { force: true })
   const semCopia = spawnSync('git', ['push', '-q', 'origin', 'HEAD:refs/heads/d'], { cwd: raiz, env, encoding: 'utf8' })
   assert.equal(semCopia.status, 0, semCopia.stderr)
 })

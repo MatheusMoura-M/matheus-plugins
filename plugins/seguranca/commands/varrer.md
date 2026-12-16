@@ -7,7 +7,7 @@ Faça a varredura de segurança deste repositório. Siga os passos na ordem. **N
 
 Argumentos: `$ARGUMENTS` (sem nível, `medio`; sem escopo, o repositório inteiro).
 
-0. **Ferramentas.** Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/ferramentas.mjs"`. Se faltar alguma, pergunte ao dev **uma vez**, numa pergunta só com as que faltam (para que serve cada uma), se pode instalar — recomende instalar todas. Rode o comando `instalar` de cada uma aceita. Falha de instalação não para a varredura: anote na Cobertura.
+0. **Ferramentas.** Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/ferramentas.mjs"`. Se faltar alguma, pergunte ao dev **uma vez**, numa pergunta só com as que faltam (para que serve cada uma), se pode instalar — recomende instalar todas. Rode o comando `instalar` de cada uma aceita; quando ele é uma instrução e não um comando (o TruffleHog no Windows), mostre-a ao dev em vez de rodar. Falha de instalação não para a varredura: anote na Cobertura.
 
 1. **Preparo, sem modelo.** Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/varrer.mjs" $ARGUMENTS`. Pode levar alguns minutos num repositório grande (histórico do git, dependências).
    - Saída 2: mostre o erro e pare.

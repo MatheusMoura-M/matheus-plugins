@@ -1,6 +1,6 @@
 {
   "name": "seguranca",
-  "description": "Revisão de segurança que o dev roda no próprio PR, no Mac, em qualquer repositório e sem CI: segredos (gitleaks, TruffleHog), triagem sem modelo, revisor Sonnet com as regras da casa e segunda leitura Opus que confirma ou derruba cada achado.",
+  "description": "Revisão de segurança que o dev roda no próprio PR, na própria máquina (macOS ou Windows), em qualquer repositório e sem CI: segredos (gitleaks, TruffleHog), triagem sem modelo, revisor Sonnet com as regras da casa e segunda leitura Opus que confirma ou derruba cada achado.",
   "author": { "name": "ichikawacraice" },
   "keywords": ["seguranca", "revisao", "vtex-io", "segredos"]
 }
