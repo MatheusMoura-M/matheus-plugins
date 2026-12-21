@@ -245,6 +245,40 @@ test('botões: com url, espera o comando subir a página e abre no navegador do 
   await ui.unmount()
 })
 
+test('botões: com url, depois de abrir no navegador do app mostra o painel do navegador ao lado da conversa', async ($, on) => {
+  const m = await iniciar($, on, { arquivos: { [`${ORQ}/barra.json`]: BARRA_JSON_COM_URL } })
+  const ui = await montar($, 'desktop')
+  await ui.press({ key: 'orquestracao@matheus-plugins/perguntas' })
+  const ferramentas = m.chamadas.map(c => c.tool)
+  expect(ferramentas.indexOf('mcp__ccd_view__show_pane')).toBeGreaterThan(ferramentas.indexOf('mcp__Claude_Browser__preview_start'))
+  expect(m.chamadas.find(c => c.tool === 'mcp__ccd_view__show_pane')?.pane).toBe('preview')
+  await ui.unmount()
+})
+
+// Mostrar o painel é um extra: se o app recusar ou não tiver a ferramenta, a página já abriu no navegador do app e fica lá.
+for (const [caso, resposta] of [
+  ['recusa', { deny: 'Not run' }],
+  ['erro', { isError: true, text: 'no window' }],
+  ['ausência', 'lança'],
+] as const) {
+  test(`botões: com url, ${caso} ao mostrar o painel não abre outro navegador nem avisa`, async ($, on) => {
+    const m = await iniciar($, on, {
+      arquivos: { [`${ORQ}/barra.json`]: BARRA_JSON_COM_URL },
+      env: { OS: 'Windows_NT' },
+      ferramenta: tool => {
+        if (tool !== 'mcp__ccd_view__show_pane') return { text: 'ok' }
+        if (resposta === 'lança') throw new Error('no tool named mcp__ccd_view__show_pane')
+        return resposta
+      },
+    })
+    const ui = await montar($, 'desktop')
+    await ui.press({ key: 'orquestracao@matheus-plugins/perguntas' })
+    expect(m.rodadas.find(a => a[0] === 'explorer.exe')).toBeUndefined()
+    expect(m.toasts).toEqual([])
+    await ui.unmount()
+  })
+}
+
 test('botões: com url e sem o navegador do app (terminal), abre no navegador do sistema', async ($, on) => {
   const m = await iniciar($, on, {
     arquivos: { [`${ORQ}/barra.json`]: BARRA_JSON_COM_URL },
@@ -292,6 +326,7 @@ for (const [caso, resposta] of [
     await ui.press({ key: 'orquestracao@matheus-plugins/perguntas' })
     expect(m.chamadas.find(c => c.tool === 'mcp__Claude_Browser__preview_start')?.url).toBe('http://127.0.0.1:4747')
     expect(m.rodadas).toContainEqual(['explorer.exe', 'http://127.0.0.1:4747'])
+    expect(m.chamadas.find(c => c.tool === 'mcp__ccd_view__show_pane')).toBeUndefined()
     expect(m.toasts).toEqual([])
     await ui.unmount()
   })

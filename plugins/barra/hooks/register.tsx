@@ -7,6 +7,7 @@ import {
   COMANDO_COM_URL_PRAZO_MS,
   CONTADOR_INTERVALO_MS,
   CONTADOR_PRAZO_MS,
+  FERRAMENTA_MOSTRAR_PAINEL,
   FERRAMENTA_NAVEGADOR_DO_APP,
   FONTES_DE_SETTINGS,
   PEDIDOS_INTERVALO_MS,
@@ -349,8 +350,21 @@ export async function ler($: EngineInterface): Promise<void> {
 }
 
 /**
- * Abre a página no painel de navegador do app. Sem a ferramenta (o terminal, ou o app sem o painel), recusada (o app em
- * auto mode não roda ferramenta que o código de um plugin chama) ou com erro, cai no navegador do sistema.
+ * O `preview_start` abre a página numa aba do navegador do app, mas não traz o painel para a tela: com ele fechado, a
+ * página ficava escondida. Mostrar o painel é um extra: recusa, erro ou app sem a ferramenta deixam a página onde abriu.
+ */
+async function mostrarPainelDoNavegador($: EngineInterface): Promise<void> {
+  try {
+    await $.tool.call({ tool: FERRAMENTA_MOSTRAR_PAINEL, pane: 'preview' } as never)
+  } catch {
+    // sem a ferramenta (fora do app): nada a mostrar
+  }
+}
+
+/**
+ * Abre a página no painel de navegador do app e traz o painel para a tela. Sem a ferramenta (o terminal, ou o app sem o
+ * painel), recusada (o app em auto mode não roda ferramenta que o código de um plugin chama) ou com erro, cai no
+ * navegador do sistema.
  */
 async function abrirNoApp($: EngineInterface, url: string): Promise<void> {
   let r: { text?: string; isError?: boolean; deny?: string } | undefined
@@ -359,7 +373,7 @@ async function abrirNoApp($: EngineInterface, url: string): Promise<void> {
   } catch {
     r = undefined
   }
-  if (r !== undefined && r.deny === undefined && !r.isError) return
+  if (r !== undefined && r.deny === undefined && !r.isError) return void (await mostrarPainelDoNavegador($))
   // O motor não diz o sistema; o Windows põe `OS=Windows_NT` no ambiente de todo processo.
   const windows = (await $.env.get('OS')) === 'Windows_NT'
   await $.process.run(argvParaAbrirUrl(url, windows), { timeoutMs: CONTADOR_PRAZO_MS })
