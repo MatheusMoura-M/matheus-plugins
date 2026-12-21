@@ -29,7 +29,7 @@ Só lê arquivos, roda os contadores declarados e lê `list_sessions` no máximo
 1. Fica na raiz do plugin, ao lado de `.claude-plugin/`: `{ "botoes": [ … ] }`.
 2. Cada botão: `id`, `rotulo`, `comando` (argv, sem shell), `ordem` (menor à esquerda); `icone` (um glifo), `dica`, `contador` e `url` são opcionais.
 3. `${CLAUDE_PLUGIN_ROOT}` em qualquer argumento vira a pasta do plugin dono.
-4. O clique roda o `comando` desacoplado; a barra não espera. Com `url` (só página local), espera o `comando` e abre a página no navegador do app; no terminal, ou quando o app recusa (em auto mode o app não roda a ferramenta que o código de um plugin chama) ou falha, no navegador do sistema, sem aviso.
+4. O clique roda o `comando` desacoplado; a barra não espera. Com `url` (só página local), espera o `comando`, abre a página no navegador do app e já mostra o painel do navegador ao lado da conversa (se o app não mostrar, a página fica na aba do navegador, sem aviso); no terminal, ou quando o app recusa (em auto mode o app não roda a ferramenta que o código de um plugin chama) ou falha, no navegador do sistema, sem aviso.
 5. `contador` imprime um inteiro, mostrado como selo (`◫ Painel · 3`), rodado no máximo a cada 30 s com prazo de 3 s.
 
 O contrato completo está em [`docs/contratos.md`](../../docs/contratos.md).

@@ -212,6 +212,8 @@ export const CONTADOR_PRAZO_MS = 3_000
 export const COMANDO_COM_URL_PRAZO_MS = 10_000
 /** A ferramenta do app que abre uma URL no painel de navegador (o "navegador do app"). */
 export const FERRAMENTA_NAVEGADOR_DO_APP = 'mcp__Claude_Browser__preview_start'
+/** A ferramenta do app que mostra um painel ao lado da conversa; com `pane: 'preview'`, o do navegador. */
+export const FERRAMENTA_MOSTRAR_PAINEL = 'mcp__ccd_view__show_pane'
 
 /** A saída do contador: um inteiro sozinho (espaços em volta aceitos); qualquer outra coisa é sem selo. */
 export function lerContador(saida: { exitCode: number; stdout: string }): number | null {
